@@ -55,17 +55,28 @@ document.querySelector("#pause-button").addEventListener("click", (event) => {
   button.classList.toggle("paused", paused);
   document.querySelector("#pause-label").textContent = paused ? "Assistant is paused" : "Assistant is active";
   document.querySelector(".live-tag").innerHTML = paused ? "<span></span> PAUSED" : "<span></span> READY";
+  document.querySelector("#assistant-status-title").textContent = paused
+    ? "FRIDAY is paused."
+    : "Your assistant is ready when you are.";
+  document.querySelector("#assistant-status-description").textContent = paused
+    ? "No new requests will run until you resume the assistant."
+    : "Access is limited to the apps and folders you chose.";
   showToast(paused ? "FRIDAY is paused. No tasks will run." : "FRIDAY is active and ready.");
 });
 
 const modal = document.querySelector("#modal-backdrop");
-const openModal = () => {
+let modalTrigger = null;
+const openModal = (event) => {
+  modalTrigger = event.currentTarget;
   modal.hidden = false;
   document.querySelector("#modal-confirm").focus();
 };
 const closeModal = () => {
   modal.hidden = true;
-  document.querySelector("#approve-button").focus();
+  const fallback = document.querySelector("#approval-heading");
+  const target = modalTrigger?.isConnected ? modalTrigger : fallback;
+  modalTrigger = null;
+  target.focus();
 };
 
 document.querySelector("#approve-button").addEventListener("click", openModal);
@@ -77,34 +88,91 @@ modal.addEventListener("click", (event) => {
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !modal.hidden) closeModal();
+  if (event.key !== "Tab" || modal.hidden) return;
+
+  const focusable = [...modal.querySelectorAll("button:not([disabled])")];
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
-function finishApproval(message) {
+function finishApproval(message, outcome) {
   document.querySelector("#approval-card").remove();
   document.querySelector("#approval-count").textContent = "0";
-  document.querySelector(".pending-history")?.remove();
+  document.querySelector("#approval-empty").hidden = false;
+  const historyEntry = document.querySelector(".pending-history");
+  if (historyEntry) {
+    historyEntry.classList.remove("pending-history");
+    historyEntry.querySelector(".activity-copy span").textContent = outcome === "approved"
+      ? "Weekly project summary · Approved in demo; no email was sent."
+      : "Weekly project summary · Declined; no email was sent.";
+    const status = historyEntry.querySelector(".history-status");
+    status.classList.remove("approval-status");
+    status.classList.add("complete-status");
+    status.textContent = outcome === "approved" ? "APPROVED · DEMO" : "DECLINED";
+  }
   closeModal();
   showToast(message);
 }
 
 document.querySelector("#modal-confirm").addEventListener("click", () => {
-  finishApproval("Approved in this demo. No real email was sent.");
+  finishApproval("Approved in this demo. No real email was sent.", "approved");
 });
 document.querySelector("#decline-button").addEventListener("click", () => {
-  finishApproval("Request declined. No email was sent.");
+  finishApproval("Request declined. No email was sent.", "declined");
 });
+
+function updateConnectionIndicator(service, enabled) {
+  const connection = [...document.querySelectorAll(".connection-item")]
+    .find((item) => item.dataset.service === service);
+  if (!connection) return;
+  const indicator = connection.querySelector(".connected-dot");
+  indicator.hidden = !enabled;
+  connection.setAttribute("aria-label", `${service}: ${enabled ? "access enabled" : "access revoked"}`);
+}
+
+function updateAccessSummary() {
+  const cards = [...document.querySelectorAll(".permission-card")];
+  const filesEnabled = cards.find((card) => card.dataset.service === "My files")
+    ?.querySelector(".switch input").checked ?? false;
+  const enabledServices = cards.filter((card) => card.querySelector(".switch input").checked).length;
+  const folderCount = document.querySelectorAll(".folder-row").length;
+  const enabledGrants = enabledServices + (filesEnabled ? folderCount : 0);
+  const count = document.querySelector("#access-grant-count");
+
+  count.textContent = String(enabledGrants).padStart(2, "0");
+  document.querySelector("#nav-access-count").textContent = String(enabledGrants);
+  const meter = document.querySelector(".access-meter");
+  meter.setAttribute("aria-label", `${enabledGrants} access grants enabled`);
+  [...meter.children].forEach((bar, index) => {
+    bar.classList.toggle("empty", index >= enabledGrants);
+  });
+  document.querySelector("#folder-count-tag").textContent = `${folderCount} FOLDER${folderCount === 1 ? "" : "S"}`;
+}
 
 document.querySelectorAll(".switch input").forEach((input) => {
   input.addEventListener("change", () => {
-    const service = input.closest(".permission-card").querySelector(".permission-copy strong").textContent;
+    const card = input.closest(".permission-card");
+    const service = card.dataset.service;
+    updateConnectionIndicator(service, input.checked);
+    updateAccessSummary();
     showToast(input.checked ? `${service} access enabled in this demo.` : `${service} access revoked in this demo.`);
   });
+  updateConnectionIndicator(input.closest(".permission-card").dataset.service, input.checked);
 });
+updateAccessSummary();
 
 document.querySelectorAll(".folder-remove").forEach((button) => {
   button.addEventListener("click", () => {
     const folderName = button.closest(".folder-row").querySelector("strong").textContent;
     button.closest(".folder-row").remove();
+    updateAccessSummary();
     showToast(`Access to ${folderName} removed in this demo.`);
   });
 });
@@ -120,16 +188,22 @@ document.querySelector("#revoke-all-button").addEventListener("click", (event) =
     button.dataset.confirming = "true";
     button.textContent = "Confirm revoke";
     showToast("Select “Confirm revoke” again to disconnect all services.");
-    window.setTimeout(() => {
+    window.clearTimeout(button.revokeTimeout);
+    button.revokeTimeout = window.setTimeout(() => {
       button.dataset.confirming = "false";
       button.textContent = "Revoke all access";
     }, 4000);
     return;
   }
+  window.clearTimeout(button.revokeTimeout);
+  button.dataset.confirming = "false";
+  button.textContent = "Revoke all access";
   document.querySelectorAll(".switch input").forEach((input) => {
     input.checked = false;
-    input.dispatchEvent(new Event("change"));
+    updateConnectionIndicator(input.closest(".permission-card").dataset.service, false);
   });
+  document.querySelectorAll(".folder-row").forEach((folder) => folder.remove());
+  updateAccessSummary();
   showToast("All listed service access revoked in this demo.");
 });
 

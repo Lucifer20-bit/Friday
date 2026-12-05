@@ -27,7 +27,7 @@
           <button class="nav-item" data-view="access">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
             <span>Access &amp; permissions</span>
-            <span class="nav-count">6</span>
+            <span class="nav-count" id="nav-access-count">6</span>
           </button>
           <button class="nav-item" data-view="activity">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.34-5.66L4 8.5"/><path d="M4 4v4.5h4.5M12 7v5l3 2"/></svg>
@@ -37,10 +37,10 @@
 
         <div class="sidebar-label connections-label">CONNECTED APPS</div>
         <div class="connection-list">
-          <div class="connection-item"><span class="app-icon google">G</span><span>Google Workspace</span><span class="connected-dot"></span></div>
-          <div class="connection-item"><span class="app-icon outlook">O</span><span>Outlook</span><span class="connected-dot"></span></div>
-          <div class="connection-item"><span class="app-icon browser"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m3.5 8 5 1M15.5 15l-1 5M17 5l-3 4"/></svg></span><span>Browser</span><span class="connected-dot"></span></div>
-          <div class="connection-item"><span class="app-icon drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 11 3 5h12l3-5-6-11z"/><path d="m3 15 12 0m-6-11 6 11"/></svg></span><span>My files</span><span class="connected-dot"></span></div>
+          <div class="connection-item" data-service="Google Workspace"><span class="app-icon google">G</span><span>Google Workspace</span><span class="connected-dot"></span></div>
+          <div class="connection-item" data-service="Outlook"><span class="app-icon outlook">O</span><span>Outlook</span><span class="connected-dot"></span></div>
+          <div class="connection-item" data-service="Browser"><span class="app-icon browser"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m3.5 8 5 1M15.5 15l-1 5M17 5l-3 4"/></svg></span><span>Browser</span><span class="connected-dot"></span></div>
+          <div class="connection-item" data-service="My files"><span class="app-icon drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 11 3 5h12l3-5-6-11z"/><path d="m3 15 12 0m-6-11 6 11"/></svg></span><span>My files</span><span class="connected-dot"></span></div>
         </div>
 
         <div class="sidebar-bottom">
@@ -61,7 +61,7 @@
         <header class="topbar">
           <div class="breadcrumbs"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
           <div class="topbar-actions">
-            <span class="privacy-indicator"><span class="privacy-dot"></span> Your data stays yours</span>
+            <span class="privacy-indicator"><span class="privacy-dot"></span> Demo mode · simulated actions</span>
             <button class="icon-button notification-button" aria-label="Notifications">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
               <span class="notification-dot"></span>
@@ -85,7 +85,7 @@
 
           <div class="status-banner">
             <div class="status-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 15 .9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg></div>
-            <div class="status-copy"><strong>Your assistant is ready when you are.</strong><span>Access is limited to the apps and folders you chose.</span></div>
+            <div class="status-copy" role="status" aria-live="polite"><strong id="assistant-status-title">Your assistant is ready when you are.</strong><span id="assistant-status-description">Access is limited to the apps and folders you chose.</span></div>
             <button class="text-link" data-navigate="access">Review access <span>→</span></button>
             <button class="banner-dismiss" aria-label="Dismiss message">×</button>
           </div>
@@ -112,9 +112,10 @@
 
           <section class="approval-section" aria-labelledby="approval-heading">
             <div class="section-heading">
-              <div><div class="section-title-row"><h2 id="approval-heading">Needs your approval</h2><span class="count-pill" id="approval-count">1</span></div><p>FRIDAY will always check before consequential actions.</p></div>
+              <div><div class="section-title-row"><h2 id="approval-heading" tabindex="-1">Needs your approval</h2><span class="count-pill" id="approval-count">1</span></div><p>FRIDAY will always check before consequential actions.</p></div>
               <button class="quiet-link" data-navigate="activity">View activity <span>→</span></button>
             </div>
+            <div class="approval-empty" id="approval-empty" hidden>You’re all caught up. No actions are waiting for approval.</div>
             <article class="approval-card" id="approval-card">
               <div class="approval-icon mail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></div>
               <div class="approval-details">
@@ -138,7 +139,7 @@
             </div>
             <div class="panel access-panel">
               <div class="panel-heading"><div><h2>Your access</h2><p>You decide what FRIDAY can reach.</p></div><span class="shield-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
-              <div class="access-summary"><div class="access-number">06</div><div><strong>connections enabled</strong><span>Across apps, folders &amp; accounts</span></div></div>
+              <div class="access-summary"><div class="access-number" id="access-grant-count">06</div><div><strong>access grants enabled</strong><span>Across apps, folders &amp; accounts</span></div></div>
               <div class="access-meter" aria-label="Six connections enabled"><i></i><i></i><i></i><i></i><i></i><i></i><i class="empty"></i><i class="empty"></i></div>
               <div class="access-foot"><span><span class="access-green-dot"></span> All permissions are under your control</span><button class="panel-link" data-navigate="access">Manage <span>→</span></button></div>
             </div>
@@ -151,20 +152,20 @@
           <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR CONTROL CENTER</div><h1 id="access-title">Access &amp; permissions<span class="heading-period">.</span></h1><p class="page-subtitle">Choose what FRIDAY can see and do. Revoke access any time.</p></div></div>
           <div class="permission-notice"><span class="notice-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong>Access is opt-in and specific.</strong><span>Turning off a connection immediately removes FRIDAY’s access to it. Reading access never implies permission to edit or share.</span></div></div>
           <div class="permission-group"><div class="permission-group-heading"><div><h2>Apps &amp; accounts</h2><p>Manage each connected service independently.</p></div><span class="group-count">4 CONNECTIONS</span></div>
-            <article class="permission-card"><span class="permission-app-icon google">G</span><div class="permission-copy"><strong>Google Workspace</strong><span>Calendar, Drive &amp; Gmail</span><small>Can read calendar and selected Drive folders · Draft email only</small></div><span class="scope-tag">LIMITED ACCESS</span><label class="switch"><input type="checkbox" checked aria-label="Allow Google Workspace access"><span></span></label></article>
-            <article class="permission-card"><span class="permission-app-icon outlook">O</span><div class="permission-copy"><strong>Outlook</strong><span>Mail &amp; calendar</span><small>Can read calendar · Draft messages only</small></div><span class="scope-tag">LIMITED ACCESS</span><label class="switch"><input type="checkbox" checked aria-label="Allow Outlook access"><span></span></label></article>
-            <article class="permission-card"><span class="permission-app-icon browser-permission"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m3.5 8 5 1M15.5 15l-1 5M17 5l-3 4"/></svg></span><div class="permission-copy"><strong>Browser</strong><span>Tabs &amp; web search</span><small>Can open, close and organize tabs · Search the web</small></div><span class="scope-tag">TAB CONTROL</span><label class="switch"><input type="checkbox" checked aria-label="Allow browser access"><span></span></label></article>
-            <article class="permission-card"><span class="permission-app-icon drive-permission"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 11 3 5h12l3-5-6-11z"/><path d="m3 15 12 0m-6-11 6 11"/></svg></span><div class="permission-copy"><strong>My files</strong><span>Selected folders only</span><small>Read and organize · Deletion always requires approval</small></div><span class="scope-tag">2 FOLDERS</span><label class="switch"><input type="checkbox" checked aria-label="Allow access to selected files"><span></span></label></article>
+            <article class="permission-card" data-service="Google Workspace"><span class="permission-app-icon google">G</span><div class="permission-copy"><strong>Google Workspace</strong><span>Calendar, Drive &amp; Gmail</span><small>Can read calendar and selected Drive folders · Draft email only</small></div><span class="scope-tag">LIMITED ACCESS</span><label class="switch"><input type="checkbox" checked aria-label="Allow Google Workspace access"><span></span></label></article>
+            <article class="permission-card" data-service="Outlook"><span class="permission-app-icon outlook">O</span><div class="permission-copy"><strong>Outlook</strong><span>Mail &amp; calendar</span><small>Can read calendar · Draft messages only</small></div><span class="scope-tag">LIMITED ACCESS</span><label class="switch"><input type="checkbox" checked aria-label="Allow Outlook access"><span></span></label></article>
+            <article class="permission-card" data-service="Browser"><span class="permission-app-icon browser-permission"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m3.5 8 5 1M15.5 15l-1 5M17 5l-3 4"/></svg></span><div class="permission-copy"><strong>Browser</strong><span>Tabs &amp; web search</span><small>Can open, close and organize tabs · Search the web</small></div><span class="scope-tag">TAB CONTROL</span><label class="switch"><input type="checkbox" checked aria-label="Allow browser access"><span></span></label></article>
+            <article class="permission-card" data-service="My files"><span class="permission-app-icon drive-permission"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 11 3 5h12l3-5-6-11z"/><path d="m3 15 12 0m-6-11 6 11"/></svg></span><div class="permission-copy"><strong>My files</strong><span>Selected folders only</span><small>Read and organize · Deletion always requires approval</small></div><span class="scope-tag" id="folder-count-tag">2 FOLDERS</span><label class="switch"><input type="checkbox" checked aria-label="Allow access to selected files"><span></span></label></article>
           </div>
           <div class="permission-group folders-group"><div class="permission-group-heading"><div><h2>Approved folders</h2><p>Only these locations are in scope.</p></div><button class="outline-button" id="add-folder-button">＋ Add folder</button></div><div class="folder-row"><span class="folder-icon">▰</span><div><strong>Work / Atlas project</strong><small>Read, organize · Never delete without approval</small></div><button class="folder-remove" aria-label="Remove Work / Atlas project access">Remove</button></div><div class="folder-row"><span class="folder-icon">▰</span><div><strong>Personal / Travel</strong><small>Read only</small></div><button class="folder-remove" aria-label="Remove Personal / Travel access">Remove</button></div></div>
-          <div class="revoke-all"><div><strong>Need a break?</strong><span>Pause FRIDAY instantly, or disconnect all services.</span></div><button class="danger-outline" id="revoke-all-button">Revoke all access</button></div>
+          <div class="revoke-all"><div><strong>Disconnect everything?</strong><span>Revoke all connected services and remove every approved folder.</span></div><button class="danger-outline" id="revoke-all-button">Revoke all access</button></div>
         </section>
 
         <section class="view secondary-view" id="activity-view" aria-labelledby="activity-title" hidden>
           <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> FULL TRANSPARENCY</div><h1 id="activity-title">Activity history<span class="heading-period">.</span></h1><p class="page-subtitle">A clear record of every request and action.</p></div><button class="outline-button" id="download-history">↓ Export history</button></div>
           <div class="history-controls"><span class="history-filter-label">RECENT ACTIVITY</span><span class="history-period">Today <span>⌄</span></span></div>
           <div class="panel history-panel"><div class="history-date">TODAY, DECEMBER 5</div><div class="history-list" id="full-activity"><article class="history-row"><span class="activity-icon search-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg></span><div class="activity-copy"><strong>Found 3 matching project documents</strong><span>In Work / Atlas project · Google Drive</span></div><time>10:42 AM</time><span class="history-status complete-status">COMPLETED</span></article><article class="history-row"><span class="activity-icon calendar-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h2m4 0h2"/></svg></span><div class="activity-copy"><strong>Summarized tomorrow’s calendar</strong><span>3 events found · Google Calendar</span></div><time>9:18 AM</time><span class="history-status complete-status">COMPLETED</span></article><article class="history-row"><span class="activity-icon browser-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 8.5h17M9 8.5l4.5 12M14 8.5l-3 8"/></svg></span><div class="activity-copy"><strong>Opened 2 research tabs</strong><span>Browser · “Compare note apps”</span></div><time>Yesterday</time><span class="history-status complete-status">COMPLETED</span></article><article class="history-row pending-history"><span class="activity-icon mail-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><div class="activity-copy"><strong>Drafted email to Maya Chen</strong><span>Weekly project summary · Waiting for your approval</span></div><time>2 min ago</time><span class="history-status approval-status">AWAITING APPROVAL</span></article></div></div>
-          <p class="history-footnote">Your history is stored locally in this prototype. In a connected product, you would control retention and deletion.</p>
+          <p class="history-footnote">Demo history lasts only until you refresh or close this page. In a connected product, you would control retention and deletion.</p>
         </section>
       </main>
     </div>
@@ -174,10 +175,10 @@
         <button class="modal-close" id="modal-close" aria-label="Close dialog">×</button>
         <div class="modal-kicker"><span class="modal-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> YOUR APPROVAL REQUIRED</div>
         <h2 id="modal-title">Review before sending</h2>
-        <p class="modal-intro">FRIDAY has prepared this message. Nothing will be sent until you approve it.</p>
+        <p class="modal-intro">This is a demo. Approving records your choice here; no email will be sent.</p>
         <div class="email-preview"><div><span>TO</span><strong>Maya Chen &lt;maya.chen@example.com&gt;</strong></div><div><span>SUBJECT</span><strong>Atlas project — weekly update</strong></div><div class="email-body">Hi Maya,<br><br>Here's this week's Atlas project update. The team completed the initial design review and is on track for the upcoming milestone. I'll share the detailed notes after our next check-in.<br><br>Best,<br>Jordan</div></div>
-        <div class="modal-warning"><span>ⓘ</span> This will send an email from your connected account. This action cannot be undone.</div>
-        <div class="modal-actions"><button class="decline-button" id="modal-cancel">Not now</button><button class="approve-button" id="modal-confirm">Confirm &amp; send <span>→</span></button></div>
+        <div class="modal-warning"><span>ⓘ</span> No email account is connected. This approval only changes the demo activity record.</div>
+        <div class="modal-actions"><button class="decline-button" id="modal-cancel">Not now</button><button class="approve-button" id="modal-confirm">Approve demo <span>→</span></button></div>
       </section>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
